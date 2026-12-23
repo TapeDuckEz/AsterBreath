@@ -1,0 +1,36 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DEFAULT_SETTINGS} from '../src/settings.ts';
+import {createSettingsRetryBuffer} from '../src/settingsRetry.ts';
+test('a failed preference remains pending until the exact latest write succeeds',()=>{
+ const b=createSettingsRetryBuffer(),slow={...DEFAULT_SETTINGS,pace:'slow'},fast={...DEFAULT_SETTINGS,pace:'fast'};
+ assert.equal(b.canApplyLoaded(b.revision()),true);
+ b.stage(slow);
+ const slowRevision=b.revision();
+ assert.equal(b.pending(),slow);
+ assert.equal(b.canApplyLoaded(slowRevision),false);
+ b.stage(fast);
+ const fastRevision=b.revision();
+ assert.equal(b.saved(slow),false);
+ assert.equal(b.pending(),fast);
+ assert.equal(b.canApplyLoaded(slowRevision),false);
+ assert.equal(b.canApplyLoaded(fastRevision),false);
+ assert.equal(b.saved(fast),true);
+ assert.equal(b.pending(),null);
+ assert.equal(b.canApplyLoaded(fastRevision),true);
+ assert.equal(b.canApplyLoaded(slowRevision),false);
+});
+test('a retry acknowledges only its own preference snapshot while a newer choice is outstanding',()=>{
+ const b=createSettingsRetryBuffer(),before=b.revision(),first={...DEFAULT_SETTINGS,theme:'nebula'},latest={...DEFAULT_SETTINGS,theme:'constellation'};
+ b.stage(first);
+ const retry=b.pending(),revision=b.revision();
+ assert.equal(retry,first);
+ b.stage(latest);
+ assert.equal(b.saved(retry),false);
+ assert.equal(b.pending(),latest);
+ assert.equal(b.canApplyLoaded(revision),false);
+ assert.equal(b.saved(latest),true);
+ assert.equal(b.canApplyLoaded(before),false);
+ assert.equal(b.canApplyLoaded(revision),false);
+ assert.equal(b.canApplyLoaded(b.revision()),true);
+});

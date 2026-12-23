@@ -1,0 +1,6 @@
+node_modules/
+.expo/
+dist/
+*.log
+assets/icon.png
+assets/adaptive-icon.png

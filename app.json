@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "AsterBreath",
+    "slug": "breathflow",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "splash": { "image": "./assets/icon.png", "resizeMode": "contain", "backgroundColor": "#0B1725" },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.tapeduckez.breathflow" },
+    "android": { "package": "com.tapeduckez.breathflow", "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0B1725" } },
+    "web": { "bundler": "metro" }
+  }
+}
